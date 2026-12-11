@@ -4,9 +4,17 @@ import cookieOptions from "#src/config/cookieOptions.js";
 import User from "#src/service/user/userService.js";
 import { signAccessToken } from "#src/utils/accessToken.js";
 import { generateRefreshToken } from "#src/utils/hashToken.js";
+import { CustomError } from "#src/utils/customErr.js";
+import allowedOrigins from "#src/config/allowedOrigins.js";
+
+const isProduction = process.env.NODE_ENV === "production";
 
 const handleRefreshToken: RequestHandler = async (req, res, next) => {
   try {
+      const origin = req.headers.origin;
+
+      if (isProduction && (!origin || !allowedOrigins.includes(origin))) 
+        throw new CustomError("Invalid request origin", 403);    
     const oldToken: string | undefined = req.cookies?.jwt;
 
     if (!oldToken) {
